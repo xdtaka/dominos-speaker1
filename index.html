@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <title>Domino's Speaker 1 — Tap Teleprompter</title>
+  <style>
+    :root {
+      --target-size: 24px;
+
+      /* Light & dark raw tokens */
+      --bg-light: #f4f7fb;
+      --bg-dark: #0f1724;
+      --surface-light: #ffffff;
+      --surface-dark: #192538;
+      --surface-muted-light: #e8eef6;
+      --surface-muted-dark: #131d2d;
+      --text-light: #101826;
+      --text-dark: #f5f8ff;
+      --text-dim-light: #52627a;
+      --text-dim-dark: #93a5c1;
+      --border-light: #d0dceb;
+      --border-dark: #2a3b57;
+
+      --signal-blue-light: #1964d8;
+      --signal-blue-dark: #4c94ff;
+      --action-coral-light: #cf3227;
+      --action-coral-dark: #ff695e;
+      --action-coral-bg-light: #fdeceb;
+      --action-coral-bg-dark: #381b1f;
+      --calm-mint-light: #0d7a5c;
+      --calm-mint-dark: #3dd9ae;
+      --calm-mint-bg-light: #e4f7f1;
+      --calm-mint-bg-dark: #13332e;
+      --phonetic-amber-light: #8a5300;
+      --phonetic-amber-dark: #ffd066;
+      --phonetic-bg-light: #fff3d6;
+      --phonetic-bg-dark: #332915;
+
+      /* Default fallback (light) */
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-muted: var(--surface-muted-light);
+      --text: var(--text-light);
+      --text-dim: var(--text-dim-light);
+      --border: var(--border-light);
+      --signal-blue: var(--signal-blue-light);
+      --action-coral: var(--action-coral-light);
+      --action-coral-bg: var(--action-coral-bg-light);
+      --calm-mint: var(--calm-mint-light);
+      --calm-mint-bg: var(--calm-mint-bg-light);
+      --phonetic-amber: var(--phonetic-amber-light);
+      --phonetic-bg: var(--phonetic-bg-light);
+
+      color-scheme: light dark;
+    }
+
+    @media (pointer: coarse) {
+      :root {
+        --target-size: 44px;
+      }
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-muted: var(--surface-muted-dark);
+        --text: var(--text-dark);
+        --text-dim: var(--text-dim-dark);
+        --border: var(--border-dark);
+        --signal-blue: var(--signal-blue-dark);
+        --action-coral: var(--action-coral-dark);
+        --action-coral-bg: var(--action-coral-bg-dark);
+        --calm-mint: var(--calm-mint-dark);
+        --calm-mint-bg: var(--calm-mint-bg-dark);
+        --phonetic-amber: var(--phonetic-amber-dark);
+        --phonetic-bg: var(--phonetic-bg-dark);
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-muted: light-dark(var(--surface-muted-light), var(--surface-muted-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --text-dim: light-dark(var(--text-dim-light), var(--text-dim-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --signal-blue: light-dark(var(--signal-blue-light), var(--signal-blue-dark));
+        --action-coral: light-dark(var(--action-coral-light), var(--action-coral-dark));
+        --action-coral-bg: light-dark(var(--action-coral-bg-light), var(--action-coral-bg-dark));
+        --calm-mint: light-dark(var(--calm-mint-light), var(--calm-mint-dark));
+        --calm-mint-bg: light-dark(var(--calm-mint-bg-light), var(--calm-mint-bg-dark));
+        --phonetic-amber: light-dark(var(--phonetic-amber-light), var(--phonetic-amber-dark));
+        --phonetic-bg: light-dark(var(--phonetic-bg-light), var(--phonetic-bg-dark));
+      }
+    }
+
+    /* Manual stage-dark / classroom-light override */
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: var(--bg-dark);
+      --surface: var(--surface-dark);
+      --surface-muted: var(--surface-muted-dark);
+      --text: var(--text-dark);
+      --text-dim: var(--text-dim-dark);
+      --border: var(--border-dark);
+      --signal-blue: var(--signal-blue-dark);
+      --action-coral: var(--action-coral-dark);
+      --action-coral-bg: var(--action-coral-bg-dark);
+      --calm-mint: var(--calm-mint-dark);
+      --calm-mint-bg: var(--calm-mint-bg-dark);
+      --phonetic-amber: var(--phonetic-amber-dark);
+      --phonetic-bg: var(--phonetic-bg-dark);
+    }
+
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-muted: var(--surface-muted-light);
+      --text: var(--text-light);
+      --text-dim: var(--text-dim-light);
+      --border: var(--border-light);
+      --signal-blue: var(--signal-blue-light);
+      --action-coral: var(--action-coral-light);
+      --action-coral-bg: var(--action-coral-bg-light);
+      --calm-mint: var(--calm-mint-light);
+      --calm-mint-bg: var(--calm-mint-bg-light);
+      --phonetic-amber: var(--phonetic-amber-light);
+      --phonetic-bg: var(--phonetic-bg-light);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-padding-top: calc(5.25rem + env(safe-area-inset-top, 0px));
+      scroll-padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    body {
+      margin: 0;
+      min-block-size: 100dvh;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", "Thonburi", sans-serif;
+      line-height: 1.45;
+      text-align: start;
+      overflow-wrap: break-word;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :where(button, [role="button"]) {
+      min-block-size: var(--target-size);
+      min-inline-size: var(--target-size);
+      font: inherit;
+      cursor: pointer;
+    }
+
+    /* Top HUD Bar */
+    .top-hud {
+      position: fixed;
+      inset-block-start: 0;
+      inset-inline: 0;
+      z-index: 20;
+      background-color: var(--surface-muted);
+      border-block-end: 1px solid var(--border);
+      padding-block-start: max(0.5rem, env(safe-area-inset-top, 0px));
+      padding-block-end: 0.5rem;
+      padding-inline-start: max(0.85rem, env(safe-area-inset-left, 0px));
+      padding-inline-end: max(0.85rem, env(safe-area-inset-right, 0px));
+    }
+
+    .hud-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      max-inline-size: 42rem;
+      margin-inline: auto;
+    }
+
+    .hud-status {
+      min-inline-size: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .slide-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background-color: var(--signal-blue);
+      color: #ffffff;
+      font-size: 0.85rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 0.5rem;
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .util-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-block-size: var(--target-size);
+      min-inline-size: var(--target-size);
+      padding: 0.25rem 0.6rem;
+      border-radius: 0.5rem;
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--text-dim);
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .progress-track {
+      max-inline-size: 42rem;
+      margin-inline: auto;
+      margin-block-start: 0.45rem;
+      block-size: 0.3rem;
+      border-radius: 999px;
+      background-color: var(--border);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      block-size: 100%;
+      inline-size: 4%;
+      background-color: var(--signal-blue);
+      transition: inline-size 180ms ease-out;
+    }
+
+    /* Main Script Stage */
+    .stage {
+      container: stage / inline-size;
+      inline-size: 100%;
+      max-inline-size: 42rem;
+      margin-inline: auto;
+      padding-block-start: calc(5.75rem + env(safe-area-inset-top, 0px));
+      padding-block-end: calc(8rem + env(safe-area-inset-bottom, 0px));
+      padding-inline-start: max(0.9rem, env(safe-area-inset-left, 0px));
+      padding-inline-end: max(0.9rem, env(safe-area-inset-right, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    /* Pre-start grounding banner */
+    .grounding-card {
+      padding: 0.85rem 1rem;
+      border-radius: 0.85rem;
+      border: 1px dashed var(--calm-mint);
+      background-color: var(--calm-mint-bg);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .grounding-card strong {
+      color: var(--calm-mint);
+    }
+
+    /* Beat Cards */
+    .beat-card {
+      position: relative;
+      padding: 1rem 1.1rem;
+      border-radius: 1rem;
+      border: 2px solid transparent;
+      background-color: var(--surface);
+      opacity: 0.28;
+      transition: opacity 160ms ease, border-color 160ms ease, transform 160ms ease;
+      cursor: pointer;
+    }
+
+    /* Free-scroll mode shows all cards clearly */
+    body[data-mode="all"] .beat-card {
+      opacity: 1;
+      border-color: var(--border);
+    }
+
+    .beat-card.is-active {
+      opacity: 1;
+      border-color: var(--signal-blue);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+    }
+
+    .beat-card.is-action.is-active {
+      border-color: var(--action-coral);
+      background-color: var(--action-coral-bg);
+    }
+
+    .beat-card.is-breathe.is-active {
+      border-color: var(--calm-mint);
+      background-color: var(--calm-mint-bg);
+    }
+
+    .beat-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      margin-block-end: 0.45rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cue-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 0.45rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .cue-click {
+      background-color: var(--action-coral-bg);
+      color: var(--action-coral);
+      border: 1px solid var(--action-coral);
+    }
+
+    .cue-breathe {
+      background-color: var(--calm-mint-bg);
+      color: var(--calm-mint);
+      border: 1px solid var(--calm-mint);
+    }
+
+    .spoken-line {
+      margin: 0;
+      max-inline-size: 60ch;
+      font-size: clamp(1.3rem, 1.05rem + 1.8vw, 1.85rem);
+      line-height: 1.45;
+      font-weight: 600;
+      text-wrap: pretty;
+    }
+
+    .spoken-line strong {
+      color: var(--signal-blue);
+      font-weight: 800;
+    }
+
+    .phonetic {
+      display: inline;
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+      margin-inline: 0.15rem;
+      padding: 0.08rem 0.45rem;
+      border-radius: 0.4rem;
+      background-color: var(--phonetic-bg);
+      color: var(--phonetic-amber);
+      font-size: 0.82em;
+      font-weight: 600;
+    }
+
+    .num-helper {
+      display: block;
+      margin-block-start: 0.3rem;
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--text-dim);
+    }
+
+    /* 2-second visual breath bar inside breathe/pause cards */
+    .breath-meter {
+      margin-block-start: 0.65rem;
+      block-size: 0.45rem;
+      border-radius: 999px;
+      background-color: rgba(127, 150, 180, 0.25);
+      overflow: hidden;
+    }
+
+    .breath-meter-fill {
+      block-size: 100%;
+      inline-size: 0%;
+      background-color: var(--calm-mint);
+    }
+
+    .beat-card.is-breathe.is-active .breath-meter-fill {
+      inline-size: 100%;
+      transition: inline-size 2000ms linear;
+    }
+
+    @container stage (inline-size > 32rem) {
+      .beat-card {
+        padding: 1.25rem 1.5rem;
+      }
+    }
+
+    /* Bottom One-Thumb Control Bar */
+    .bottom-dock {
+      position: fixed;
+      inset-block-end: 0;
+      inset-inline: 0;
+      z-index: 20;
+      background-color: var(--surface-muted);
+      border-block-start: 1px solid var(--border);
+      padding-block-start: 0.6rem;
+      padding-block-end: max(0.65rem, env(safe-area-inset-bottom, 0px));
+      padding-inline-start: max(0.85rem, env(safe-area-inset-left, 0px));
+      padding-inline-end: max(0.85rem, env(safe-area-inset-right, 0px));
+    }
+
+    .dock-row {
+      display: grid;
+      grid-template-columns: minmax(4.5rem, 1fr) 2.6fr;
+      gap: 0.65rem;
+      max-inline-size: 42rem;
+      margin-inline: auto;
+    }
+
+    .btn-prev {
+      border-radius: 0.85rem;
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 0.85rem 0.75rem;
+    }
+
+    .btn-next {
+      border-radius: 0.85rem;
+      border: none;
+      background-color: var(--signal-blue);
+      color: #ffffff;
+      font-size: 1.15rem;
+      font-weight: 800;
+      padding: 0.9rem 1rem;
+    }
+
+    .btn-next:active,
+    .btn-prev:active {
+      transform: scale(0.98);
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--signal-blue);
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body data-mode="spotlight">
+
+  <header class="top-hud">
+    <div class="hud-row">
+      <div class="hud-status">
+        <span class="slide-pill" id="slideIndicator">Slide 1 / 3</span>
+        <button type="button" class="timer-btn" id="timerBtn" aria-label="Start or pause 3 minute timer">
+          <span aria-hidden="true">⏱</span>
+          <span id="timerText">0:00 / 3:00</span>
+        </button>
+      </div>
+      <div class="hud-actions">
+        <a class="util-btn" href="./Dominos_Speaker1_Phone_Script.pdf" aria-label="Open 6-page phone PDF script">PDF</a>
+        <button type="button" class="util-btn" id="modeBtn" aria-label="Switch between spotlight mode and full view">All Lines</button>
+        <button type="button" class="util-btn" id="themeBtn" aria-label="Switch light or dark display">Light</button>
+      </div>
+    </div>
+    <div class="progress-track" role="progressbar" aria-label="Script progress" aria-valuemin="1" aria-valuemax="26" aria-valuenow="1" id="progressBar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </header>
+
+  <main class="stage" id="stage">
+    <div class="grounding-card">
+      <strong>Before Beat 1 (5-sec ADHD Reset):</strong> Left elbow tucked gently to ribs holding phone. Right hand holding clicker. Blow one slow breath out, look at one friendly face, then tap <strong>NEXT BEAT</strong>.
+    </div>
+
+    <!-- SLIDE 1 -->
+    <article class="beat-card is-active" data-slide="Slide 1 / 3">
+      <div class="beat-meta">
+        <span>BEAT 1 · SLIDE 1 (TITLE)</span>
+        <span class="cue-badge cue-breathe"><span aria-hidden="true">👀</span> Look up right after</span>
+      </div>
+      <p class="spoken-line"><strong>Hello, everyone.</strong></p>
+    </article>
+
+    <article class="beat-card" data-slide="Slide 1 / 3">
+      <div class="beat-meta"><span>BEAT 2 · SLIDE 1</span></div>
+      <p class="spoken-line">Today, our group will share the story of <strong>Domino's Pizza</strong> — how it grew, how it fell, and how it came back stronger.</p>
+    </article>
+
+    <article class="beat-card" data-slide="Slide 1 / 3">
+      <div class="beat-meta"><span>BEAT 3 · SLIDE 1</span></div>
+      <p class="spoken-line">Domino's started in <strong>1960</strong> in Ypsilanti <span class="phonetic">ip-suh-LAN-tee · อิป-ซิ-แลน-ที</span>, Michigan <span class="phonetic">มิ-ชิ-แกน</span>.</p>
+    </article>
+
+    <article class="beat-card" data-slide="Slide 1 / 3">
+      <div class="beat-meta"><span>BEAT 4 · SLIDE 1</span></div>
+      <p class="spoken-line">Today, it has more than <strong>22,000</strong> stores around the world.
+        <span class="num-helper">Say: "twenty-two thousand"</span>
+      </p>
+    </article>
+
+    <article class="beat-card" data-slide="Slide 1 / 3">
+      <div class="beat-meta"><span>BEAT 5 · SLIDE 1</span></div>
+      <p class="spoken-line">But getting there was <strong>not easy</strong>. At one point, Domino's was in <strong>last place</strong> for taste in America.</p>
+    </article>
+
+    <article class="beat-card is-breathe" data-slide="Slide 1 / 3">
+      <div class="beat-meta">
+        <span>BEAT 6 · BREATH CHECK</span>
+        <span class="cue-badge cue-breathe"><span aria-hidden="true">🫁</span> Breathe 2 sec</span>
+      </div>
+      <p class="spoken-line">So today, we want to answer one simple question: How did Domino's go from the <strong>bottom</strong>... back to the <strong>top</strong>?</p>
+      <div class="breath-meter" aria-hidden="true"><div class="breath-meter-fill"></div></div>
+    </article>
+
+    <article class="beat-card" data-slide="Slide 1 / 3">
+      <div class="beat-meta"><span>BEAT 7 · END SLIDE 1</span></div>
+      <p class="spoken-line">Let's start at the beginning.</p>
+    </article>
+
+    <!-- SLIDE 2 -->
+    <article class="beat-card is-action" data-slide="Slide 2 / 3">
+      <div class="beat-meta">
+        <span>BEAT 8 · ACTION</span>
+        <span class="cue-badge cue-click"><span aria-hidden="true">🔘</span> Right Hand: CLICK SLIDE 2</span>
+      </div>
+      <p class="spoken-line">In <strong>1960</strong>, two brothers — Tom and James Monaghan <span class="phonetic">MON-uh-han · มอน-นะ-แฮน</span> —</p>
+    </article>
+
+    <article class="beat-card" data-slide="Slide 2 / 3">
+      <div class="beat-meta"><span>BEAT 9 · SLIDE 2 (THE RISE)</span></div>
+      <p class="spoken-line">bought a small pizza shop called <strong>DomiNick's</strong> <span class="phonetic">ดอม-มิ-นิกส์</span> near Eastern Michigan University.</p>
+    </article>
+
+    <article class="beat-card" data-slide="Slide 2 / 3">
+      <div class="beat-meta"><span>BEAT 10 · SLIDE 2</span></div>
+      <p class="spoken-line">One year later, James traded his half of the shop for a <strong>Volkswagen Beetle</strong> <span class="phonetic">โฟล์ค-สวา-เกน บีท-เทิล</span> car.</p>
+    </article>
+
+    <article class="beat-card is-breathe" data-slide="Slide 2 / 3">
+      <div class="beat-meta">
+        <span>BEAT 11 · SMILE &amp; PAUSE</span>
+        <span class="cue-badge cue-breathe"><span aria-hidden="true">🙂</span> Look up &amp; smile 2 sec</span>
+      </div>
+      <p class="spoken-line">That might be one of the <strong>worst deals</strong> in business history.</p>
+      <div class="breath-meter" aria-hidden="true"><div class="breath-meter-fill"></div></div>
+    </article>
+
+    <article class="beat-card" data-slide="Slide 2 / 3">
+      <div class="beat-meta"><span>BEAT 12 · SLIDE 2</span></div>
+      <p class="spoken-line">After that, Tom made <strong>three smart choices</strong>.</p>
+    </article>
+
+    <article class="beat-card" data-slide="Slide 2 / 3">
+      <div class="beat-meta"><span>BEAT 13 · CHOICE 1 &amp; 2</span></div>
+      <p class="spoken-line"><strong>First</strong>, he cut the menu down to just pizza. <strong>Second</strong>, he worked with a maker to create a better pizza box.</p>
+    </article>
+
+    <article class="beat-card" data-slide="Slide 2 / 3">
+      <div class="beat-meta"><span>BEAT 14 · CHOICE 3</span></div>
+      <p class="spoken-line"><strong>Third</strong>, he opened small, delivery-only stores near <strong>colleges and army bases</strong> — full of hungry young people who wanted food fast.</p>
+    </article>
+
+    <article class="beat-card is-breathe" data-slide="Slide 2 / 3">
+      <div class="beat-meta">
+        <span>BEAT 15 · END SLIDE 2</span>
+        <span class="cue-badge cue-breathe"><span aria-hidden="true">🫁</span> Breathe after number</span>
+      </div>
+      <p class="spoken-line">And it worked. By <strong>1985</strong>, Domino's was opening <strong>954</strong> new stores in just one year.
+        <span class="num-helper">Say: "nine hundred fifty-four"</span>
+      </p>
+      <div class="breath-meter" aria-hidden="true"><div class="breath-meter-fill"></div></div>
+    </article>
+
+    <!-- SLIDE 3 -->
+    <article class="beat-card is-action" data-slide="Slide 3 / 3">
+      <div class="beat-meta">
+        <span>BEAT 16 · ACTION</span>
+        <span class="cue-badge cue-click"><span aria-hidden="true">🔘</span> Right Hand: CLICK SLIDE 3</span>
+      </div>
+      <p class="spoken-line">So, how did Domino's grow so fast? <strong>Two things</strong>: smart breakthroughs, and a store model that was easy to grow.</p>
+    </article>
+
+    <article class="beat-card is-action" data-slide="Slide 3 / 3">
+      <div class="beat-meta">
+        <span>BEAT 17 · GESTURE</span>
+        <span class="cue-badge cue-click"><span aria-hidden="true">👉</span> Point to "Breakthroughs"</span>
+      </div>
+      <p class="spoken-line">First, on the <strong>breakthrough</strong> side: they used a thick box with <strong>air holes</strong>, so the pizza stayed <strong>crispy</strong> during delivery.</p>
+    </article>
+
+    <article class="beat-card" data-slide="Slide 3 / 3">
+      <div class="beat-meta"><span>BEAT 18 · SLIDE 3</span></div>
+      <p class="spoken-line">Warm delivery bags and <strong>fast-moving ovens</strong> kept the food hot and fast.</p>
+    </article>
+
+    <article class="beat-card" data-slide="Slide 3 / 3">
+      <div class="beat-meta"><span>BEAT 19 · SLIDE 3</span></div>
+      <p class="spoken-line">And in <strong>1984</strong>, Domino's made a famous promise: <strong>"30 minutes or less."</strong></p>
+    </article>
+
+    <article class="beat-card is-breathe" data-slide="Slide 3 / 3">
+      <div class="beat-meta">
+        <span>BEAT 20 · BREATH CHECK</span>
+        <span class="cue-badge cue-breathe"><span aria-hidden="true">🫁</span> Breathe 2 sec</span>
+      </div>
+      <p class="spoken-line">This turned their kitchen speed goal into a clear promise that <strong>customers could feel</strong>.</p>
+      <div class="breath-meter" aria-hidden="true"><div class="breath-meter-fill"></div></div>
+    </article>
+
+    <article class="beat-card is-action" data-slide="Slide 3 / 3">
+      <div class="beat-meta">
+        <span>BEAT 21 · GESTURE</span>
+        <span class="cue-badge cue-click"><span aria-hidden="true">👉</span> Point to "How It Scaled"</span>
+      </div>
+      <p class="spoken-line">Second, how it <strong>scaled</strong>: Domino's had <strong>no dining rooms</strong>.</p>
+    </article>
+
+    <article class="beat-card" data-slide="Slide 3 / 3">
+      <div class="beat-meta"><span>BEAT 22 · SLIDE 3</span></div>
+      <p class="spoken-line">Stores were small, low-cost kitchens for delivery and pickup, mostly run by <strong>franchise owners</strong> <span class="phonetic">FRAN-chize · แฟรน-ไชส์</span>.</p>
+    </article>
+
+    <article class="beat-card" data-slide="Slide 3 / 3">
+      <div class="beat-meta"><span>BEAT 23 · SLIDE 3</span></div>
+      <p class="spoken-line">Each store only delivered to <strong>nearby streets</strong>, which made the 30-minute promise possible.</p>
+    </article>
+
+    <article class="beat-card" data-slide="Slide 3 / 3">
+      <div class="beat-meta"><span>BEAT 24 · SLIDE 3</span></div>
+      <p class="spoken-line">By <strong>1985</strong>, there were <strong>2,841</strong> stores.
+        <span class="num-helper">Say: "two thousand, eight hundred forty-one"</span>
+      </p>
+    </article>
+
+    <article class="beat-card is-breathe" data-slide="Slide 3 / 3">
+      <div class="beat-meta">
+        <span>BEAT 25 · SLOW DOWN</span>
+        <span class="cue-badge cue-breathe"><span aria-hidden="true">🫁</span> Slow down for ending</span>
+      </div>
+      <p class="spoken-line"><strong>Speed</strong> was the whole brand.</p>
+      <div class="breath-meter" aria-hidden="true"><div class="breath-meter-fill"></div></div>
+    </article>
+
+    <article class="beat-card" data-slide="Slide 3 / 3">
+      <div class="beat-meta">
+        <span>BEAT 26 · FINAL LINE</span>
+        <span class="cue-badge cue-breathe"><span aria-hidden="true">✅</span> Done! Step aside</span>
+      </div>
+      <p class="spoken-line">But as you will hear next, building everything on <strong>one promise</strong>... was also a <strong>big risk</strong>.</p>
+    </article>
+  </main>
+
+  <nav class="bottom-dock" aria-label="Teleprompter beat controls">
+    <div class="dock-row">
+      <button type="button" class="btn-prev" id="prevBtn">← Back</button>
+      <button type="button" class="btn-next" id="nextBtn">NEXT BEAT (1 / 26) →</button>
+    </div>
+  </nav>
+
+  <script>
+    (function () {
+      const cards = Array.from(document.querySelectorAll('.beat-card'));
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const slideIndicator = document.getElementById('slideIndicator');
+      const progressFill = document.getElementById('progressFill');
+      const progressBar = document.getElementById('progressBar');
+      const timerBtn = document.getElementById('timerBtn');
+      const timerText = document.getElementById('timerText');
+      const modeBtn = document.getElementById('modeBtn');
+      const themeBtn = document.getElementById('themeBtn');
+
+      let currentIndex = 0;
+      let timerRunning = false;
+      let elapsedSeconds = 0;
+      let timerInterval = null;
+
+      function formatTime(sec) {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return m + ':' + (s < 10 ? '0' + s : s);
+      }
+
+      function startTimerIfNeeded() {
+        if (!timerRunning && elapsedSeconds === 0) {
+          toggleTimer();
+        }
+      }
+
+      function toggleTimer() {
+        timerRunning = !timerRunning;
+        if (timerRunning) {
+          timerInterval = setInterval(function () {
+            elapsedSeconds += 1;
+            timerText.textContent = formatTime(elapsedSeconds) + ' / 3:00';
+          }, 1000);
+        } else if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+      }
+
+      function goToBeat(index, shouldScroll) {
+        if (index < 0) index = 0;
+        if (index >= cards.length) index = cards.length - 1;
+        currentIndex = index;
+
+        cards.forEach(function (card, idx) {
+          if (idx === currentIndex) {
+            card.classList.remove('is-active');
+            // Reset breath bar transition cleanly when entering a breath beat
+            void card.offsetWidth;
+            card.classList.add('is-active');
+          } else {
+            card.classList.remove('is-active');
+          }
+        });
+
+        const activeCard = cards[currentIndex];
+        slideIndicator.textContent = activeCard.getAttribute('data-slide') || 'Slide 1 / 3';
+        const pct = ((currentIndex + 1) / cards.length) * 100;
+        progressFill.style.inlineSize = pct.toFixed(1) + '%';
+        progressBar.setAttribute('aria-valuenow', String(currentIndex + 1));
+
+        if (currentIndex === cards.length - 1) {
+          nextBtn.textContent = 'FINISHED! 🎉 (Tap to Restart)';
+        } else {
+          nextBtn.textContent = 'NEXT BEAT (' + (currentIndex + 1) + ' / ' + cards.length + ') →';
+        }
+
+        if (shouldScroll !== false) {
+          const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          activeCard.scrollIntoView({
+            behavior: reduced ? 'auto' : 'smooth',
+            block: 'center'
+          });
+        }
+      }
+
+      nextBtn.addEventListener('click', function () {
+        startTimerIfNeeded();
+        if (currentIndex === cards.length - 1) {
+          elapsedSeconds = 0;
+          timerText.textContent = '0:00 / 3:00';
+          goToBeat(0, true);
+        } else {
+          goToBeat(currentIndex + 1, true);
+        }
+      });
+
+      prevBtn.addEventListener('click', function () {
+        goToBeat(currentIndex - 1, true);
+      });
+
+      cards.forEach(function (card, idx) {
+        card.addEventListener('click', function () {
+          startTimerIfNeeded();
+          goToBeat(idx, true);
+        });
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === ' ') {
+          e.preventDefault();
+          startTimerIfNeeded();
+          if (currentIndex < cards.length - 1) goToBeat(currentIndex + 1, true);
+        } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          goToBeat(currentIndex - 1, true);
+        }
+      });
+
+      timerBtn.addEventListener('click', toggleTimer);
+
+      modeBtn.addEventListener('click', function () {
+        const isAll = document.body.getAttribute('data-mode') === 'all';
+        document.body.setAttribute('data-mode', isAll ? 'spotlight' : 'all');
+        modeBtn.textContent = isAll ? 'All Lines' : 'Spotlight';
+      });
+
+      themeBtn.addEventListener('click', function () {
+        const html = document.documentElement;
+        const isDark = html.getAttribute('data-theme') === 'dark';
+        html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+        themeBtn.textContent = isDark ? 'Dark' : 'Light';
+      });
+
+      // Keep phone screen awake while teleprompter is open
+      async function requestWakeLock() {
+        if ('wakeLock' in navigator) {
+          try {
+            await navigator.wakeLock.request('screen');
+          } catch (_) {
+            // Wake lock may be declined in background/low battery; fail silently
+          }
+        }
+      }
+      requestWakeLock();
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') requestWakeLock();
+      });
+
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      }
+    })();
+  </script>
+</body>
+</html>
